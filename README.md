@@ -12,6 +12,8 @@ Hands-on marketing measurement projects, built step by step the way a measuremen
 
 **Client question:** *Which marketing channels actually generate sales-qualified leads (SQLs), and where should next year's budget go?*
 
+📄 **[Read the 1-page client results summary →](docs/p2_client_results_summary.md)**
+
 **Data:** 3 years of weekly data (Jan 2023 – Dec 2025, 156 weeks): SQLs plus spend and impressions for LinkedIn, Google Search, Events, Content/SEO and Webinars. *(Simulated client data with realistic, deliberately planted data problems.)*
 
 ### Phase 1: Data audit and cleaning ([notebook](notebooks/a01_client_c_first_look.ipynb) · [cleaning script](src/clean.py))
@@ -76,7 +78,7 @@ jupyter notebook                  # open notebooks/a01 then a02
 ```
 data/raw/      client file as received (never edited)
 data/clean/    cleaned data + change log
-docs/          client communication
+docs/          client communication: data-request email, results summary
 notebooks/     a01 data audit · a02 MMM model
 src/           clean.py (reproducible cleaning)
 ```
