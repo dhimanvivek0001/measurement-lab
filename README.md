@@ -2,7 +2,7 @@
 
 Hands-on marketing measurement projects, built step by step the way a measurement consultancy would run a client engagement: audit the data, model it, validate it, quantify uncertainty, and explain the results in plain business language.
 
-**Track A: Marketing Mix Modelling (MMM)** · Phases 1–3 complete
+**Track A: Marketing Mix Modelling (MMM)** · Phases 1–4 complete
 **Track B: Attribution & MarTech discrepancy analysis** · planned
 **Track C: A/B testing & experimentation** · planned
 
@@ -69,14 +69,45 @@ Built with **PyMC-Marketing** (Google Colab), then validated three ways:
 4. **Model shape matters more than tuning.** The wrong adstock shape can't be fixed by more data or priors.
 5. **Predicting total leads well ≠ splitting credit correctly.** Channels that stay uncertain (webinars, SEO, Google) need experiments.
 
-### Next
-- **Phase 4:** Geo-experiment design (power analysis, test vs control markets) to measure the uncertain channels directly
+### Phase 4: Geo experiment + MMM calibration ([experiment notebook](notebooks/a04_client_c_geo_experiment.ipynb) · [calibration notebook](notebooks/a05_client_c_calibrated_mmm.ipynb))
+
+**Question:** the Bayesian MMM put Google Search ROI anywhere from €1.30 to €35.20, too vague to decide whether to cut it. Can a real experiment settle it?
+
+1. **Power analysis by simulation:** back-tested thousands of "fake tests" on 2 years of country-level data (8 countries). SQLs were too noisy (~33% power for a 10% drop), so the primary metric became **MQLs** (5× the volume) with a **10-week** test.
+2. **Market selection:** ranked all 83 possible test groups by back-tested noise. Chose **ES + FR + IE + SE** (39% of volume, 3.1% noise) over the statistically best group, which would have paused Google in the two largest markets.
+3. **Geo holdout test:** paused Google Search in the test countries for 10 weeks; measured the gap vs control countries (difference-in-differences, placebo p-values).
+4. **Calibration:** fed the measured lift into the Bayesian MMM as a lift-test likelihood and refit.
+
+**Experiment result**
+
+| Metric | Result |
+|---|---|
+| MQL change in test countries vs control | **−8.6%** (90% range −13.1% to −3.3%) |
+| Significance | p < 0.015 (0 of 69 placebo tests dropped this much) |
+| Pipeline lost vs spend saved | €151k lost vs €18k saved |
+| Experiment ROI | **€8.37** (range €3.25 – €12.75) |
+
+**Google Search ROI: three methods vs the true ROI (€10.48)**
+
+| Method | ROI | 90% range | Miss vs truth |
+|---|---|---|---|
+| Bayesian MMM alone | €12.42 | €1.30 – €35.20 | €1.94 |
+| Geo experiment alone | €8.37 | €3.25 – €12.75 | €2.11 |
+| **MMM calibrated with the experiment** | **€9.93** | **€4.39 – €22.30** | **€0.55** |
+
+**Key takeaways**
+1. **Calibration changed the decision:** the low end moved from €1.30 ("maybe cut Google") to €4.39 ("keep Google").
+2. **Each method alone missed by ~€2; combined, the miss fell to €0.55.**
+3. **Pick the metric you can measure:** SQLs were what mattered but too few to test; MQLs made the test feasible.
+4. **Short holdouts under-count channels with carry-over:** the experiment read low because ads keep working for a week or two after a pause.
+5. **Test roadmap:** Content/SEO is next. It has the widest remaining range (€2.50 – €111).
 
 ---
 
 ## Skills demonstrated
 **Data:** Python, pandas, NumPy, data-quality auditing, reproducible cleaning pipelines, audit logging, Git/GitHub, Google Colab
 **Statistics:** regression, constrained least squares, multicollinearity (correlation, VIF), time-series decomposition (STL), bootstrapping, Bayesian inference (MCMC/NUTS, priors, posterior diagnostics: r-hat, ESS, divergences), holdout validation
+**Experimentation & causal inference:** power analysis by simulation, minimum detectable effect, geo market selection, geo holdout tests, difference-in-differences, placebo p-values, MMM calibration with lift tests
 **Marketing science:** MMM, adstock (geometric and Weibull), saturation curves, CPM reconciliation, ROI and marginal ROI, seasonality and trend control, PyMC-Marketing
 **Consulting:** root-cause analysis, client communication, presenting uncertainty to non-technical stakeholders, model validation and honest reporting
 
@@ -86,15 +117,15 @@ python -m venv .venv
 .venv\Scripts\activate            # Windows
 pip install pandas numpy scipy statsmodels matplotlib jupyter
 python src/clean.py               # raw → clean data + change log
-jupyter notebook                  # notebooks/a01, then a02
+jupyter notebook                  # notebooks/a01, a02, a04
 ```
-The Bayesian notebook (`a03`) runs in **Google Colab** (`pip install pymc-marketing`) and reads the clean data directly from this repo.
+The Bayesian notebooks (`a03`, `a05`) run in **Google Colab** (`pip install pymc-marketing`) and read the clean data directly from this repo. The geo-experiment notebook (`a04`) runs locally.
 
 ## Project structure
 ```
-data/raw/      client file as received (never edited)
+data/raw/      client files as received (never edited): national weekly, country-level, geo-test
 data/clean/    cleaned data + change log
 docs/          client communication: data-request email, results summary
-notebooks/     a01 data audit · a02 MMM model · a03 Bayesian MMM + validation
+notebooks/     a01 data audit · a02 MMM model · a03 Bayesian MMM + validation · a04 geo experiment · a05 calibrated MMM
 src/           clean.py (reproducible cleaning)
 ```
