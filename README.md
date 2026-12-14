@@ -3,7 +3,7 @@
 Hands-on marketing measurement projects, built step by step the way a measurement consultancy would run a client engagement: audit the data, model it, validate it, quantify uncertainty, and explain the results in plain business language.
 
 **Track A: Marketing Mix Modelling (MMM)** · Phases 1–4 complete
-**Track B: Attribution & MarTech discrepancy analysis** · planned
+**Track B: Attribution & MarTech discrepancy analysis** · complete (13/13 root causes found)
 **Track C: A/B testing & experimentation** · planned
 
 ---
@@ -104,9 +104,48 @@ Built with **PyMC-Marketing** (Google Colab), then validated three ways:
 
 ---
 
+## Track B: Attribution & MarTech discrepancy lab for "Kryptic" (crypto exchange, web + iOS + Android)
+
+**Client question:** *"GA4, AppsFlyer, our backend and every ad platform give different sign-up numbers. Which is right, and can we trust what Meta, Google and TikTok report?"*
+
+📄 **[Read the 1-page CMO memo →](docs/attribution/p3_cmo_memo.md)** · [Notebook](notebooks/b01_attribution_discrepancy_lab.ipynb) · [Findings log](docs/attribution/answers.yaml) · [Bug tickets](docs/attribution/tickets/)
+
+**Data:** 3 months (Sep–Nov 2025) from 7 sources: backend users (40k), AppsFlyer installs (63k) and in-app events (63k), SKAN postbacks (23k), GA4 daily web data, ad-platform daily reports and invoices. Queried with **SQL (DuckDB)** directly on the CSVs. *(Simulated client data with 13 planted root causes and a sealed answer key.)*
+
+**October, four "truths":** backend 13,346 · AppsFlyer 10,242 · GA4 1,893 · sum of ad platforms 10,081. Every gap was traced to a cause and quantified in a bridge from backend to platform claims.
+
+| # | Root cause | Channel | How it was proven | Type |
+|---|---|---|---|---|
+| 1 | QA test accounts in production | all | 0.7% of users, **44% of first-trade value** | Broken |
+| 2 | Ad account on Los Angeles time | Meta | Daily correlation 0.71 (UTC) → 0.88 (LA) | Normal |
+| 3 | Pixel + CAPI not deduplicated (14–20 Oct) | Meta | Claimed ÷ verified 2.25× vs 1.29× normal; ~140 phantom sign-ups | Broken |
+| 4 | iOS ATT consent loss | all | iOS 69% "organic" vs Android 12%; SKAN shows 2.7× more paid iOS installs | Normal |
+| 5 | SKAN postbacks 1–3 days late | all | Ramp-up at start of data; last 3 days under-counted | Normal |
+| 6 | Click-injection install fraud (1–7 Oct) | AdNet X | CTIT < 10s on 25% of installs, 84% from 2 phone models, 6.6% sign-up rate → **~€9k refund** | Broken |
+| 7 | Android 5.3.0 renamed key events | all | Names not in tracking plan; **$609k revenue invisible** to dashboards and bidding | Broken |
+| 8 | TikTok iOS deep link broken (3–9 Nov) | TikTok | App installs −69%, web sign-ups up | Broken |
+| 9 | UTMs stripped by the fallback | TikTok | "(direct)" sign-ups 2.2× normal in GA4 and backend | Broken |
+| 10 | Bitcoin-driven organic surge (12–14 Nov) | all | Organic installs 2.1× vs paid clicks 1.5× | Normal |
+| 11 | View-through credit | Meta / TikTok | 16–17% of their installs credited from views only; claims rose with the organic surge | Normal |
+| 12 | Meta spend in USD, everything else EUR | Meta | Naive totals overstate Meta by 8.7% | Normal |
+| 13 | Promo credit on invoice (Oct) | TikTok | Invoice €5,000 below platform spend | Normal |
+
+**Result:** 13 / 13 root causes found with exact dates; size estimates within 3–6% of the sealed truth (event-name drift exact).
+
+**Deliverables:** a one-page CMO memo with the backend-to-platform bridge and spend guidance, and three engineering bug tickets with specs, acceptance criteria and monitoring alerts.
+
+**Key takeaways**
+1. **Clean your source of truth first:** 97 test accounts barely moved sign-ups but nearly doubled revenue.
+2. **Platform-reported CPA looks 35–70% cheaper than verified CPA.** Don't move budget on platform numbers alone; calibrate with experiments (Track A, Phase 4).
+3. **Many "performance changes" are tracking changes:** a release, a renamed event or a broken link can look like a channel collapsing.
+4. **Every number needs a time zone, a currency, an attribution window and a consent rule** before it can be compared.
+
+---
+
 ## Skills demonstrated
 **Data:** Python, pandas, NumPy, data-quality auditing, reproducible cleaning pipelines, audit logging, Git/GitHub, Google Colab
 **Statistics:** regression, constrained least squares, multicollinearity (correlation, VIF), time-series decomposition (STL), bootstrapping, Bayesian inference (MCMC/NUTS, priors, posterior diagnostics: r-hat, ESS, divergences), holdout validation
+**SQL & MarTech:** SQL (DuckDB: CTEs, window functions, FILTER, time-zone conversion), MMP data (AppsFlyer installs, in-app events, CTIT), Apple ATT & SKAdNetwork, Meta pixel + Conversions API deduplication, GA4 consent mode, UTM and deep-link tracking, tracking plans, ad-fraud detection, spend-to-invoice reconciliation, bug tickets with acceptance criteria
 **Experimentation & causal inference:** power analysis by simulation, minimum detectable effect, geo market selection, geo holdout tests, difference-in-differences, placebo p-values, MMM calibration with lift tests
 **Marketing science:** MMM, adstock (geometric and Weibull), saturation curves, CPM reconciliation, ROI and marginal ROI, seasonality and trend control, PyMC-Marketing
 **Consulting:** root-cause analysis, client communication, presenting uncertainty to non-technical stakeholders, model validation and honest reporting
@@ -117,15 +156,16 @@ python -m venv .venv
 .venv\Scripts\activate            # Windows
 pip install pandas numpy scipy statsmodels matplotlib jupyter
 python src/clean.py               # raw → clean data + change log
-jupyter notebook                  # notebooks/a01, a02, a04
+pip install duckdb
+jupyter notebook                  # notebooks/a01, a02, a04, b01
 ```
 The Bayesian notebooks (`a03`, `a05`) run in **Google Colab** (`pip install pymc-marketing`) and read the clean data directly from this repo. The geo-experiment notebook (`a04`) runs locally.
 
 ## Project structure
 ```
-data/raw/      client files as received (never edited): national weekly, country-level, geo-test
+data/raw/      client files as received (never edited): Track A national weekly, country-level, geo-test; attribution/ = Track B sources
 data/clean/    cleaned data + change log
-docs/          client communication: data-request email, results summary
-notebooks/     a01 data audit · a02 MMM model · a03 Bayesian MMM + validation · a04 geo experiment · a05 calibrated MMM
+docs/          client communication: data-request email, results summary; attribution/ = CMO memo, findings log, bug tickets
+notebooks/     a01 data audit · a02 MMM model · a03 Bayesian MMM + validation · a04 geo experiment · a05 calibrated MMM · b01 attribution discrepancy lab
 src/           clean.py (reproducible cleaning)
 ```
