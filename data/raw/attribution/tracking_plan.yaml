@@ -1,0 +1,28 @@
+owner: growth-engineering
+version: '2025.08'
+app_events_mmp:
+- name: af_complete_registration
+  required_props:
+  - customer_user_id
+  fires: account created
+- name: af_kyc_passed
+  required_props:
+  - customer_user_id
+  fires: KYC approved
+- name: af_first_trade
+  required_props:
+  - customer_user_id
+  - revenue_usd
+  fires: first executed trade
+web_events_meta:
+- name: CompleteRegistration
+  sent_via:
+  - pixel
+  - capi
+  dedup_key: event_id (same value on pixel and CAPI)
+attribution_settings:
+  mmp: last-touch, 7d click / 1d view, iOS ATT-denied -> SKAN
+  meta: 7d click + 1d view
+  tiktok: 7d click + 1d view
+  google: data-driven, 30d click
+  ga4: last non-direct click, consent mode basic (no modelling)

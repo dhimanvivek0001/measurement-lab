@@ -1,0 +1,15 @@
+# Your diagnosis. One entry per root cause you can PROVE with a query.
+# category must be one of:
+#   timezone_mismatch | view_through_credit | capi_dedup_failure | att_consent_loss |
+#   skan_delay_truncation | deeplink_break | utm_loss | install_fraud | volatility_spike |
+#   event_name_drift | test_accounts | currency_mismatch | invoice_credit
+# channel: meta | google | tiktok | adnet_x | all
+# start_date / end_date: YYYY-MM-DD (leave blank if it affects the whole period)
+# evidence: the sql file + the number that proves it
+
+findings:
+  - category:
+    channel:
+    start_date:
+    end_date:
+    evidence:
