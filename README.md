@@ -16,7 +16,7 @@ Hands-on marketing measurement projects, built step by step the way a measuremen
 
 **Data:** 3 years of weekly data (Jan 2023 – Dec 2025, 156 weeks): SQLs plus spend and impressions for LinkedIn, Google Search, Events, Content/SEO and Webinars. *(Simulated client data with realistic, deliberately planted data problems and a sealed "true ROI" answer key, used to grade each modelling approach.)*
 
-### Phase 1: Data audit and cleaning ([notebook](notebooks/a01_client_c_first_look.ipynb) · [cleaning script](src/clean.py))
+### Phase 1: Data audit and cleaning ([notebook](https://github.com/dhimanvivek0001/measurement-lab/blob/main/notebooks/a01_client_c_first_look.ipynb) · [cleaning script](https://github.com/dhimanvivek0001/measurement-lab/blob/main/src/clean.py))
 
 Four data problems were found, root-caused and fixed before any modelling:
 
@@ -27,9 +27,9 @@ Four data problems were found, root-caused and fixed before any modelling:
 | 3 | Content/SEO quarter prepaid in one week (13× normal), then 12 weeks of €0 | Spend vs impressions mismatch | Spread evenly across the 13 weeks it covered |
 | 4 | LinkedIn impressions double-counted for 10 weeks | CPM scan: cost per 1,000 impressions halved overnight | Impressions rebuilt from spend; weeks flagged |
 
-Also profiled the KPI (≈10–13% yearly growth; August low, Oct–Nov peak), checked channel overlap (LinkedIn–Google correlation 0.68, VIF 1.87), and wrote a [client data-request email](docs/p1_client_email.md). Every correction is reproducible (`python src/clean.py`), flagged in the data, and recorded in a [change log](data/clean/client_c_cleaning_log.json).
+Also profiled the KPI (≈10–13% yearly growth; August low, Oct–Nov peak), checked channel overlap (LinkedIn–Google correlation 0.68, VIF 1.87), and wrote a [client data-request email](docs/p1_client_email.md). Every correction is reproducible (`python src/clean.py`), flagged in the data, and recorded in a [change log](https://github.com/dhimanvivek0001/measurement-lab/blob/main/data/clean/client_c_cleaning_log.json).
 
-### Phase 2: First MMM model ([notebook](notebooks/a02_client_c_mmm.ipynb))
+### Phase 2: First MMM model ([notebook](https://github.com/dhimanvivek0001/measurement-lab/blob/main/notebooks/a02_client_c_mmm.ipynb))
 
 - **Adstock** (carry-over) and **saturation** (diminishing returns) built from scratch
 - **Constrained regression** (no negative marketing effects) + **grid search** for each channel's carry-over
@@ -38,7 +38,7 @@ Also profiled the KPI (≈10–13% yearly growth; August low, Oct–Nov peak), c
 
 **Finding:** the first model fitted well (R² 0.62) but gave impossible negative ROIs, because LinkedIn and Google budgets move together. With constraints, Google and SEO came out at **zero**, which means *unmeasurable with this data*, not *ineffective*. The recommendation was to **test them, not cut them**.
 
-### Phase 3: Bayesian MMM + validation ([notebook](notebooks/a03_client_c_bayesian_mmm.ipynb))
+### Phase 3: Bayesian MMM + validation ([notebook](https://github.com/dhimanvivek0001/measurement-lab/blob/main/notebooks/a03_client_c_bayesian_mmm.ipynb))
 
 Built with **PyMC-Marketing** (Google Colab), then validated three ways:
 
@@ -69,7 +69,7 @@ Built with **PyMC-Marketing** (Google Colab), then validated three ways:
 4. **Model shape matters more than tuning.** The wrong adstock shape can't be fixed by more data or priors.
 5. **Predicting total leads well ≠ splitting credit correctly.** Channels that stay uncertain (webinars, SEO, Google) need experiments.
 
-### Phase 4: Geo experiment + MMM calibration ([experiment notebook](notebooks/a04_client_c_geo_experiment.ipynb) · [calibration notebook](notebooks/a05_client_c_calibrated_mmm.ipynb))
+### Phase 4: Geo experiment + MMM calibration ([experiment notebook](https://github.com/dhimanvivek0001/measurement-lab/blob/main/notebooks/a04_client_c_geo_experiment.ipynb) · [calibration notebook](https://github.com/dhimanvivek0001/measurement-lab/blob/main/notebooks/a05_client_c_calibrated_mmm.ipynb))
 
 **Question:** the Bayesian MMM put Google Search ROI anywhere from €1.30 to €35.20, too vague to decide whether to cut it. Can a real experiment settle it?
 
@@ -102,7 +102,7 @@ Built with **PyMC-Marketing** (Google Colab), then validated three ways:
 4. **Short holdouts under-count channels with carry-over:** the experiment read low because ads keep working for a week or two after a pause.
 5. **Test roadmap:** Content/SEO is next. It has the widest remaining range (€2.50 – €111).
 
-### Phase 6: Budget optimiser + simulator ([notebook](notebooks/a06_client_c_budget_optimiser.ipynb) · [interactive simulator](dashboard/budget_simulator.html))
+### Phase 6: Budget optimiser + simulator ([notebook](https://github.com/dhimanvivek0001/measurement-lab/blob/main/notebooks/a06_client_c_budget_optimiser.ipynb) · [interactive simulator](https://dhimanvivek0001.github.io/measurement-lab/dashboard/budget_simulator.html))
 
 **Question:** keep the same total budget (€29.5k/week). How should it be split across the five channels?
 
@@ -127,7 +127,7 @@ Built with **PyMC-Marketing** (Google Colab), then validated three ways:
 
 **Client question:** *"GA4, AppsFlyer, our backend and every ad platform give different sign-up numbers. Which is right, and can we trust what Meta, Google and TikTok report?"*
 
-📄 **[Read the 1-page CMO memo →](docs/attribution/p3_cmo_memo.md)** · [Notebook](notebooks/b01_attribution_discrepancy_lab.ipynb) · [Findings log](docs/attribution/answers.yaml) · [Bug tickets](docs/attribution/tickets/)
+📄 **[Read the 1-page CMO memo →](docs/attribution/p3_cmo_memo.md)** · [Notebook](https://github.com/dhimanvivek0001/measurement-lab/blob/main/notebooks/b01_attribution_discrepancy_lab.ipynb) · [Findings log](https://github.com/dhimanvivek0001/measurement-lab/blob/main/docs/attribution/answers.yaml) · [Bug tickets](https://github.com/dhimanvivek0001/measurement-lab/tree/main/docs/attribution/tickets/)
 
 **Data:** 3 months (Sep–Nov 2025) from 7 sources: backend users (40k), AppsFlyer installs (63k) and in-app events (63k), SKAN postbacks (23k), GA4 daily web data, ad-platform daily reports and invoices. Queried with **SQL (DuckDB)** directly on the CSVs. *(Simulated client data with 13 planted root causes and a sealed answer key.)*
 
