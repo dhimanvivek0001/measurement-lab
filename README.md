@@ -4,7 +4,7 @@ Hands-on marketing measurement projects, built step by step the way a measuremen
 
 **Track A: Marketing Mix Modelling (MMM)** · Phases 1–4 and 6 complete
 **Track B: Attribution & MarTech discrepancy analysis** · complete (13/13 root causes found)
-**Track C: A/B testing & experimentation** · planned
+**Track C: A/B testing & experimentation** · complete
 
 ---
 
@@ -161,11 +161,36 @@ Built with **PyMC-Marketing** (Google Colab), then validated three ways:
 
 ---
 
+## Track C: A/B test of a one-tap first-trade screen for "Kryptic" ([notebook](https://github.com/dhimanvivek0001/measurement-lab/blob/main/notebooks/c01_ab_testing_lab.ipynb))
+
+**Question:** does showing verified users a one-tap first-trade screen increase first trades within 7 days, and should it ship?
+
+**Data:** 60 days of history for design, then a 21-day 50/50 test with 41,069 users (platform, app version, 30-day pre-test sessions, first trade, first-trade USD). *(Simulated with a sealed true effect and planted problems.)*
+
+| Step | What I did | Result |
+|---|---|---|
+| C1 Design | Baseline 39.8%, two-proportion power formula, verified by 2,000 simulated tests; pre-registered MDE +1.5 pp, 21 days, no early stopping | 16,820 users per group; simulated power 79%, false positives 5.3% |
+| C2 SRM check | Chi-square on the split, then by platform × app version and by day | Treatment share 49.0% (p = 0.00005). Android 7.4.0 crashed the new screen before exposure was logged (43% treatment share). Excluded from both arms → 50.2%, p = 0.49 |
+| C3 Peeking | 4,000 A/A tests with daily looks; O'Brien-Fleming boundary calibrated by simulation | Daily peeking: **24.6%** false positives vs 5.0%. A peeker would have stopped on day 1 claiming +5.4 pp |
+| C4 CUPED | Pre-test sessions as covariate (r = 0.49), validated on 2,000 A/A splits | **24% less variance**: 13 days instead of 17 for the same precision; corrected a chance imbalance between arms |
+| C5 Decision | Weekly lifts, whale-robust revenue (p99 cap), decision memo | +2.1 pp over 21 days (CUPED). Revenue +6% capped (p = 0.06), raw mean driven by ~10 whale trades |
+
+**Scored against the sealed truth:** the true lift started at +4.5 pp and **faded to +1.2 pp** (novelty effect). The 21-day CUPED estimate (+2.06 pp) matched the true 21-day average (+2.05 pp), but the long-run lift is **below the +1.5 pp MDE**, and three weeks of data couldn't show the fade (weekly CIs ±1.5 pp). The memo's call, ship with a 5% long-run holdout and use the low end of the CI in the business case, is what protects against this.
+
+**Key takeaways**
+1. **Check SRM before reading any result:** a crash that hid 25% of one segment's treatment users biased the lift.
+2. **Peeking turns 5% false positives into 25%.** Pre-register a stopping rule, or use a sequential boundary.
+3. **CUPED is free precision:** a covariate you already have cut test time by about a quarter.
+4. **A significant test is not a long-run forecast:** novelty fades, so keep a holdout before booking the gain.
+
+---
+
 ## Skills demonstrated
 **Data:** Python, pandas, NumPy, data-quality auditing, reproducible cleaning pipelines, audit logging, Git/GitHub, Google Colab
 **Statistics:** regression, constrained least squares, multicollinearity (correlation, VIF), time-series decomposition (STL), bootstrapping, Bayesian inference (MCMC/NUTS, priors, posterior diagnostics: r-hat, ESS, divergences), holdout validation
 **SQL & MarTech:** SQL (DuckDB: CTEs, window functions, FILTER, time-zone conversion), MMP data (AppsFlyer installs, in-app events, CTIT), Apple ATT & SKAdNetwork, Meta pixel + Conversions API deduplication, GA4 consent mode, UTM and deep-link tracking, tracking plans, ad-fraud detection, spend-to-invoice reconciliation, bug tickets with acceptance criteria
 **Optimisation & decision-making:** marginal ROI, constrained budget optimisation (SciPy), risk-aware guardrails, posterior-based win probability, interactive what-if simulator (HTML/JS)
+**A/B testing:** power and sample size (formula + simulation), pre-registration, sample-ratio mismatch (chi-square, segmentation), peeking and sequential testing (O'Brien-Fleming), CUPED variance reduction, A/A validation, winsorisation, novelty effects, holdouts
 **Experimentation & causal inference:** power analysis by simulation, minimum detectable effect, geo market selection, geo holdout tests, difference-in-differences, placebo p-values, MMM calibration with lift tests
 **Marketing science:** MMM, adstock (geometric and Weibull), saturation curves, CPM reconciliation, ROI and marginal ROI, seasonality and trend control, PyMC-Marketing
 **Consulting:** root-cause analysis, client communication, presenting uncertainty to non-technical stakeholders, model validation and honest reporting
@@ -186,7 +211,7 @@ The Bayesian notebooks (`a03`, `a05`) run in **Google Colab** (`pip install pymc
 data/raw/      client files as received (never edited): Track A national weekly, country-level, geo-test; attribution/ = Track B sources
 data/clean/    cleaned data + change log
 docs/          client communication: data-request email, results summary; attribution/ = CMO memo, findings log, bug tickets
-notebooks/     a01 data audit · a02 MMM model · a03 Bayesian MMM + validation · a04 geo experiment · a05 calibrated MMM · a06 budget optimiser · b01 attribution discrepancy lab
+notebooks/     a01 data audit · a02 MMM model · a03 Bayesian MMM + validation · a04 geo experiment · a05 calibrated MMM · a06 budget optimiser · b01 attribution discrepancy lab · c01 A/B testing lab
 dashboard/     budget_simulator.html (interactive what-if planner, open in a browser)
 src/           clean.py (reproducible cleaning)
 ```
