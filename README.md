@@ -2,7 +2,7 @@
 
 Hands-on marketing measurement projects, built step by step the way a measurement consultancy would run a client engagement: audit the data, model it, validate it, quantify uncertainty, and explain the results in plain business language.
 
-**Track A: Marketing Mix Modelling (MMM)** · Phases 1–6 complete
+**Track A: Marketing Mix Modelling (MMM)** · Phases 1–7 complete
 **Track B: Attribution & MarTech discrepancy analysis** · complete (13/13 root causes found)
 **Track C: A/B testing & experimentation** · complete
 
@@ -149,6 +149,27 @@ Built with **PyMC-Marketing** (Google Colab), then validated three ways:
 3. **Region-level ranges were ~67% narrower** with pooling (search and print), because small or noisy regions borrow strength from the rest.
 4. **Short-term only:** the simulator also has a long-term brand effect (TV's total ROI 1.48 vs 1.01 short-term) that a weekly MMM can't see. That needs brand-tracking data or longer-horizon models.
 
+### Phase 7: Automated monthly refresh ([pipeline](https://github.com/dhimanvivek0001/measurement-lab/tree/main/pipeline) · [reports](https://github.com/dhimanvivek0001/measurement-lab/tree/main/reports))
+
+**Question:** how does the model stay alive after the project, when the client sends new data every month?
+
+`python pipeline/refresh.py` (also scheduled monthly on GitHub Actions) processes each new file in `data/incoming/`:
+1. **Data checks first** ([checks.py](https://github.com/dhimanvivek0001/measurement-lab/blob/main/pipeline/checks.py)): columns, calendar continuity, negatives and blanks, **cost per 1,000 impressions vs the last 26 weeks**, SQLs out of range. A blocking issue quarantines the file and writes a FAIL report; the model is not touched.
+2. **Was last month's model right?** Forecast the new weeks with the previous fit and report the error (alert above 20%).
+3. **Refit and watch for drift:** a fast monitoring model ([model.py](https://github.com/dhimanvivek0001/measurement-lab/blob/main/pipeline/model.py)) refits in seconds; ROI moves above 30% in a month are flagged.
+4. **Report:** one markdown report per month, plus a run log and ROI history.
+
+| Month | Result |
+|---|---|
+| Jan 2026 | ✅ Passed, forecast error 6.8% |
+| Feb 2026 (as sent) | ❌ **Blocked**: Google spend reported in cents (cost per 1,000 €5,633 vs €58 normal); new `tiktok_spend` column flagged |
+| Feb 2026 (corrected) | ⚠️ Passed, forecast error 9.0%, with alerts: SEO ROI 7.35 → 17.90 in one month |
+
+**Key takeaways**
+1. **Data contracts belong in front of the model:** a units error in one file would have collapsed Google's ROI.
+2. **Never skip a bad month:** the pipeline stops and retries the same month once a fix arrives, so later months aren't built on a gap.
+3. **Monthly ROI swings from a fast model are noise until proven otherwise:** alerts route decisions back to the calibrated Bayesian MMM.
+
 ---
 
 ## Track B: Attribution & MarTech discrepancy lab for "Kryptic" (crypto exchange, web + iOS + Android)
@@ -218,6 +239,7 @@ Built with **PyMC-Marketing** (Google Colab), then validated three ways:
 **Statistics:** regression, constrained least squares, multicollinearity (correlation, VIF), time-series decomposition (STL), bootstrapping, Bayesian inference (MCMC/NUTS, priors, posterior diagnostics: r-hat, ESS, divergences), holdout validation
 **SQL & MarTech:** SQL (DuckDB: CTEs, window functions, FILTER, time-zone conversion), MMP data (AppsFlyer installs, in-app events, CTIT), Apple ATT & SKAdNetwork, Meta pixel + Conversions API deduplication, GA4 consent mode, UTM and deep-link tracking, tracking plans, ad-fraud detection, spend-to-invoice reconciliation, bug tickets with acceptance criteria
 **Hierarchical modelling:** geo-level MMM, partial pooling / shrinkage, per-region scaling, no-pooling vs complete-pooling comparison
+**MLOps & automation:** data contracts and validation checks, scheduled pipelines (GitHub Actions), forecast-based model monitoring, drift alerts, run logs
 **Optimisation & decision-making:** marginal ROI, constrained budget optimisation (SciPy), risk-aware guardrails, posterior-based win probability, interactive what-if simulator (HTML/JS)
 **A/B testing:** power and sample size (formula + simulation), pre-registration, sample-ratio mismatch (chi-square, segmentation), peeking and sequential testing (O'Brien-Fleming), CUPED variance reduction, A/A validation, winsorisation, novelty effects, holdouts
 **Experimentation & causal inference:** power analysis by simulation, minimum detectable effect, geo market selection, geo holdout tests, difference-in-differences, placebo p-values, MMM calibration with lift tests
@@ -241,6 +263,8 @@ data/raw/      client files as received (never edited): Track A national weekly,
 data/clean/    cleaned data + change log
 docs/          client communication: data-request email, results summary; attribution/ = CMO memo, findings log, bug tickets
 notebooks/     a01 data audit · a02 MMM model · a03 Bayesian MMM + validation · a04 geo experiment · a05 calibrated MMM · a06 budget optimiser · a07 geo audit · a08 hierarchical geo MMM · b01 attribution discrepancy lab · c01 A/B testing lab
+pipeline/      monthly refresh: data checks, fast monitoring model, reports (python pipeline/refresh.py)
+reports/       monthly refresh reports, run log, ROI history
 dashboard/     budget_simulator.html (interactive what-if planner, open in a browser)
 src/           clean.py (reproducible cleaning)
 ```

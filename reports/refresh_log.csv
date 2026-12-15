@@ -1,0 +1,4 @@
+file,status,run_date
+client_c_2026-01.csv,ok,2026-12-15
+client_c_2026-02.csv,failed_checks,2026-12-15
+client_c_2026-02.csv,alerts,2026-12-15
