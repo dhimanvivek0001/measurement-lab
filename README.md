@@ -2,7 +2,7 @@
 
 Hands-on marketing measurement projects, built step by step the way a measurement consultancy would run a client engagement: audit the data, model it, validate it, quantify uncertainty, and explain the results in plain business language.
 
-**Track A: Marketing Mix Modelling (MMM)** · Phases 1–4 and 6 complete
+**Track A: Marketing Mix Modelling (MMM)** · Phases 1–6 complete
 **Track B: Attribution & MarTech discrepancy analysis** · complete (13/13 root causes found)
 **Track C: A/B testing & experimentation** · complete
 
@@ -121,6 +121,34 @@ Built with **PyMC-Marketing** (Google Colab), then validated three ways:
 3. **Direction right, size wrong:** move budget from LinkedIn towards Events, SEO and Webinars in steps, and run experiments on the widest-range channels (SEO, Webinars) before scaling.
 4. **Interactive simulator:** five sliders, live predicted SQLs, 90% range, chance of beating today and guardrail warnings, from 500 embedded posterior draws.
 
+### Phase 5: Geo-level hierarchical MMM for "Kesari Naturals" (Indian FMCG shampoo, 12 regions) ([audit notebook](https://github.com/dhimanvivek0001/measurement-lab/blob/main/notebooks/a07_client_a_geo_audit.ipynb) · [model notebook](https://github.com/dhimanvivek0001/measurement-lab/blob/main/notebooks/a08_client_a_hierarchical_mmm.ipynb))
+
+**Question:** with sales and spend for 12 Indian regions (1,872 region-weeks), does modelling regions together beat one national model or 12 separate ones?
+
+**Audit (6/6 planted issues found):** duplicate Tamil Nadu week, 2 missing Bihar–Jharkhand weeks, 4 blank Rajasthan distribution values, a 10× cost-per-impression fat-finger in Maharashtra digital video, a 3-week social feed outage in all regions at once, and TV impressions halved nationally for 6 weeks (found with a national cost-per-1,000 scan, invisible to regional checks).
+
+**Three models** (PyMC-Marketing, per-region scaling, price / promotions / distribution / competitor spend as controls):
+
+| Model | How regions are treated | Avg error vs true ROI | Avg 90% range width | True ROI inside range |
+|---|---|---|---|---|
+| National | Added up (156 weeks) | 12% | **2.9×** the true ROI | 5 / 5 |
+| No pooling | 12 independent regions | **37%** (biased high) | 1.2× | 5 / 5 |
+| **Partial pooling** | Regions share a learned national distribution | **13%** | **0.8×** | **5 / 5** |
+
+| Channel | True ROI (₹ per ₹1) | National | No pooling | **Partial pooling** |
+|---|---|---|---|---|
+| TV | 1.01 | 1.01 (0.69–1.42) | 1.02 (0.90–1.14) | 1.01 (0.89–1.13) |
+| Digital video | 1.35 | 1.54 (0.34–3.99) | 1.71 (1.16–2.36) | 1.16 (0.76–1.72) |
+| Social | 1.40 | 1.69 (0.25–3.78) | 1.85 (1.34–2.50) | 1.73 (1.13–2.41) |
+| Search | 2.28 | 2.75 (0.18–11.23) | 4.02 (2.24–7.55) | **2.38 (1.01–4.29)** |
+| Print | 0.38 | 0.37 (0.03–1.42) | 0.56 (0.34–0.94) | **0.30 (0.17–0.48)** |
+
+**Key takeaways**
+1. **Partial pooling gives the national model's accuracy with ranges 3–4× tighter.** Search went from "₹0.18 to ₹11" (useless) to "₹1 to ₹4" (actionable).
+2. **No pooling over-fits:** independent regions chase noise, so search and print came out 50–75% too high, with confident-looking ranges.
+3. **Region-level ranges were ~67% narrower** with pooling (search and print), because small or noisy regions borrow strength from the rest.
+4. **Short-term only:** the simulator also has a long-term brand effect (TV's total ROI 1.48 vs 1.01 short-term) that a weekly MMM can't see. That needs brand-tracking data or longer-horizon models.
+
 ---
 
 ## Track B: Attribution & MarTech discrepancy lab for "Kryptic" (crypto exchange, web + iOS + Android)
@@ -189,6 +217,7 @@ Built with **PyMC-Marketing** (Google Colab), then validated three ways:
 **Data:** Python, pandas, NumPy, data-quality auditing, reproducible cleaning pipelines, audit logging, Git/GitHub, Google Colab
 **Statistics:** regression, constrained least squares, multicollinearity (correlation, VIF), time-series decomposition (STL), bootstrapping, Bayesian inference (MCMC/NUTS, priors, posterior diagnostics: r-hat, ESS, divergences), holdout validation
 **SQL & MarTech:** SQL (DuckDB: CTEs, window functions, FILTER, time-zone conversion), MMP data (AppsFlyer installs, in-app events, CTIT), Apple ATT & SKAdNetwork, Meta pixel + Conversions API deduplication, GA4 consent mode, UTM and deep-link tracking, tracking plans, ad-fraud detection, spend-to-invoice reconciliation, bug tickets with acceptance criteria
+**Hierarchical modelling:** geo-level MMM, partial pooling / shrinkage, per-region scaling, no-pooling vs complete-pooling comparison
 **Optimisation & decision-making:** marginal ROI, constrained budget optimisation (SciPy), risk-aware guardrails, posterior-based win probability, interactive what-if simulator (HTML/JS)
 **A/B testing:** power and sample size (formula + simulation), pre-registration, sample-ratio mismatch (chi-square, segmentation), peeking and sequential testing (O'Brien-Fleming), CUPED variance reduction, A/A validation, winsorisation, novelty effects, holdouts
 **Experimentation & causal inference:** power analysis by simulation, minimum detectable effect, geo market selection, geo holdout tests, difference-in-differences, placebo p-values, MMM calibration with lift tests
@@ -211,7 +240,7 @@ The Bayesian notebooks (`a03`, `a05`) run in **Google Colab** (`pip install pymc
 data/raw/      client files as received (never edited): Track A national weekly, country-level, geo-test; attribution/ = Track B sources
 data/clean/    cleaned data + change log
 docs/          client communication: data-request email, results summary; attribution/ = CMO memo, findings log, bug tickets
-notebooks/     a01 data audit · a02 MMM model · a03 Bayesian MMM + validation · a04 geo experiment · a05 calibrated MMM · a06 budget optimiser · b01 attribution discrepancy lab · c01 A/B testing lab
+notebooks/     a01 data audit · a02 MMM model · a03 Bayesian MMM + validation · a04 geo experiment · a05 calibrated MMM · a06 budget optimiser · a07 geo audit · a08 hierarchical geo MMM · b01 attribution discrepancy lab · c01 A/B testing lab
 dashboard/     budget_simulator.html (interactive what-if planner, open in a browser)
 src/           clean.py (reproducible cleaning)
 ```
