@@ -2,9 +2,13 @@
 
 Hands-on marketing measurement projects, built step by step the way a measurement consultancy would run a client engagement: audit the data, model it, validate it, quantify uncertainty, and explain the results in plain business language.
 
-**Track A: Marketing Mix Modelling (MMM)** · Phases 1–7 complete
-**Track B: Attribution & MarTech discrepancy analysis** · complete (13/13 root causes found)
-**Track C: A/B testing & experimentation** · complete
+📄 **[Read the one-page case study →](docs/case_study.md)** · 🎛️ **[Try the budget simulator →](https://dhimanvivek0001.github.io/measurement-lab/dashboard/budget_simulator.html)**
+
+| Track | What it covers | Status |
+|---|---|---|
+| **A: Marketing Mix Modelling** | Data audit → Bayesian MMM → geo experiment & calibration → hierarchical geo MMM → budget optimiser & simulator → monthly refresh pipeline | ✅ Phases 1–7 |
+| **B: Attribution & MarTech** | Reconciling backend, AppsFlyer, SKAN, GA4 and ad platforms in SQL | ✅ 13/13 root causes |
+| **C: A/B testing** | Design, SRM, peeking, CUPED, novelty, ship decision | ✅ Complete |
 
 ---
 
@@ -261,7 +265,7 @@ The Bayesian notebooks (`a03`, `a05`) run in **Google Colab** (`pip install pymc
 ```
 data/raw/      client files as received (never edited): Track A national weekly, country-level, geo-test; attribution/ = Track B sources
 data/clean/    cleaned data + change log
-docs/          client communication: data-request email, results summary; attribution/ = CMO memo, findings log, bug tickets
+docs/          case study, interview walkthrough, client communication (data-request email, results summary); attribution/ = CMO memo, findings log, bug tickets
 notebooks/     a01 data audit · a02 MMM model · a03 Bayesian MMM + validation · a04 geo experiment · a05 calibrated MMM · a06 budget optimiser · a07 geo audit · a08 hierarchical geo MMM · b01 attribution discrepancy lab · c01 A/B testing lab
 pipeline/      monthly refresh: data checks, fast monitoring model, reports (python pipeline/refresh.py)
 reports/       monthly refresh reports, run log, ROI history
