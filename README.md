@@ -2,7 +2,7 @@
 
 Hands-on marketing measurement projects, built step by step the way a measurement consultancy would run a client engagement: audit the data, model it, validate it, quantify uncertainty, and explain the results in plain business language.
 
-**Track A: Marketing Mix Modelling (MMM)** · Phases 1–4 complete
+**Track A: Marketing Mix Modelling (MMM)** · Phases 1–4 and 6 complete
 **Track B: Attribution & MarTech discrepancy analysis** · complete (13/13 root causes found)
 **Track C: A/B testing & experimentation** · planned
 
@@ -102,6 +102,25 @@ Built with **PyMC-Marketing** (Google Colab), then validated three ways:
 4. **Short holdouts under-count channels with carry-over:** the experiment read low because ads keep working for a week or two after a pause.
 5. **Test roadmap:** Content/SEO is next. It has the widest remaining range (€2.50 – €111).
 
+### Phase 6: Budget optimiser + simulator ([notebook](notebooks/a06_client_c_budget_optimiser.ipynb) · [interactive simulator](dashboard/budget_simulator.html))
+
+**Question:** keep the same total budget (€29.5k/week). How should it be split across the five channels?
+
+1. **Response curves** from the calibrated MMM, with 4,000 posterior draws, give each channel's **marginal ROI** (value of the next €1) with an uncertainty range.
+2. **Constrained optimisation** (SciPy SLSQP): maximise expected SQLs at a fixed total, with guardrails of ±50% (bold) or ±15% (safe) per channel.
+3. **Scored against ground truth** to see which plan actually works.
+
+| Plan | LinkedIn | Google | Events | SEO | Webinars | Model promised | **True result** |
+|---|---|---|---|---|---|---|---|
+| Bold (±50%) | −50% | +16% | +50% | +50% | +46% | +2.00 SQLs/wk (68% chance > today) | **−0.51 SQLs/wk** ❌ |
+| Safe (±15%) | −15% | +15% | +9% | +15% | +15% | +0.93 SQLs/wk (76% chance > today) | **+0.33 SQLs/wk** ✅ |
+
+**Key takeaways**
+1. **The optimiser's curse:** an optimiser trusts the model fully, so it makes its biggest moves where the model is most wrong. Halving LinkedIn (under-estimated by the model) cost 5.3 SQLs/week in truth.
+2. **Guardrails are risk management:** the ±15% plan captured 87% of the best possible ±15% gain even with an imperfect model.
+3. **Direction right, size wrong:** move budget from LinkedIn towards Events, SEO and Webinars in steps, and run experiments on the widest-range channels (SEO, Webinars) before scaling.
+4. **Interactive simulator:** five sliders, live predicted SQLs, 90% range, chance of beating today and guardrail warnings, from 500 embedded posterior draws.
+
 ---
 
 ## Track B: Attribution & MarTech discrepancy lab for "Kryptic" (crypto exchange, web + iOS + Android)
@@ -146,6 +165,7 @@ Built with **PyMC-Marketing** (Google Colab), then validated three ways:
 **Data:** Python, pandas, NumPy, data-quality auditing, reproducible cleaning pipelines, audit logging, Git/GitHub, Google Colab
 **Statistics:** regression, constrained least squares, multicollinearity (correlation, VIF), time-series decomposition (STL), bootstrapping, Bayesian inference (MCMC/NUTS, priors, posterior diagnostics: r-hat, ESS, divergences), holdout validation
 **SQL & MarTech:** SQL (DuckDB: CTEs, window functions, FILTER, time-zone conversion), MMP data (AppsFlyer installs, in-app events, CTIT), Apple ATT & SKAdNetwork, Meta pixel + Conversions API deduplication, GA4 consent mode, UTM and deep-link tracking, tracking plans, ad-fraud detection, spend-to-invoice reconciliation, bug tickets with acceptance criteria
+**Optimisation & decision-making:** marginal ROI, constrained budget optimisation (SciPy), risk-aware guardrails, posterior-based win probability, interactive what-if simulator (HTML/JS)
 **Experimentation & causal inference:** power analysis by simulation, minimum detectable effect, geo market selection, geo holdout tests, difference-in-differences, placebo p-values, MMM calibration with lift tests
 **Marketing science:** MMM, adstock (geometric and Weibull), saturation curves, CPM reconciliation, ROI and marginal ROI, seasonality and trend control, PyMC-Marketing
 **Consulting:** root-cause analysis, client communication, presenting uncertainty to non-technical stakeholders, model validation and honest reporting
@@ -166,6 +186,7 @@ The Bayesian notebooks (`a03`, `a05`) run in **Google Colab** (`pip install pymc
 data/raw/      client files as received (never edited): Track A national weekly, country-level, geo-test; attribution/ = Track B sources
 data/clean/    cleaned data + change log
 docs/          client communication: data-request email, results summary; attribution/ = CMO memo, findings log, bug tickets
-notebooks/     a01 data audit · a02 MMM model · a03 Bayesian MMM + validation · a04 geo experiment · a05 calibrated MMM · b01 attribution discrepancy lab
+notebooks/     a01 data audit · a02 MMM model · a03 Bayesian MMM + validation · a04 geo experiment · a05 calibrated MMM · a06 budget optimiser · b01 attribution discrepancy lab
+dashboard/     budget_simulator.html (interactive what-if planner, open in a browser)
 src/           clean.py (reproducible cleaning)
 ```
